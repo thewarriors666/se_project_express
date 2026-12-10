@@ -3,12 +3,16 @@ const { NOT_FOUND } = require("../utils/error");
 const { login, createUser } = require("../controllers/users");
 const { getItems } = require("../controllers/clothingItem");
 const auth = require("../middlewares/auth");
+const {
+  validateCreateUser,
+  validateUserInfo,
+} = require("../middlewares/validation");
 
 const userRouter = require("./users");
 const clothingItem = require("./clothingItem");
 
-router.post("/signin", login);
-router.post("/signup", createUser);
+router.post("/signin", validateUserInfo, login);
+router.post("/signup", validateCreateUser, createUser);
 router.get("/items", getItems);
 
 router.use(auth);

@@ -6,6 +6,8 @@ const {
   NOT_FOUND,
   SERVER_ERROR,
   UNAUTHORIZED_ERROR,
+  NotFoundError,
+  BadRequestError,
 } = require("../utils/error");
 const { JWT_SECRET } = require("../utils/config");
 
@@ -38,21 +40,19 @@ const createUser = (req, res) => {
     });
 };
 
-const getCurrentUser = (req, res) => {
+const getCurrentUser = (req, res, next) => {
   User.findById(req.user._id)
     .orFail()
     .then((user) => res.send(user))
     .catch((err) => {
       console.error(err);
       if (err.name === "DocumentNotFoundError") {
-        return res.status(NOT_FOUND).send({ message: "User not found" });
+        return next(new NotFoundError("User not found"));
       }
       if (err.name === "CastError") {
-        return res.status(BAD_REQUEST).send({ message: "Invalid user ID" });
+        return next(new BadRequestError("Invalid user ID"));
       }
-      return res
-        .status(SERVER_ERROR)
-        .send({ message: "Internal Server Error" });
+      return next(err);
     });
 };
 
